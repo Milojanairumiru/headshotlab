@@ -3946,9 +3946,7 @@
         </div>
 
         <div class="modal-right">
-          <form id="contactModalForm" name="contact" method="POST" data-netlify="true" netlify netlify-honeypot="bot-field">
-            <input type="hidden" name="form-name" value="contact" />
-            <p style="display:none;"><label>Don't fill this out if you're human: <input name="bot-field" /></label></p>
+          <form id="contactModalForm" name="contact" method="POST">
 
             <div class="form-group">
               <label class="form-label">YOUR NAME *</label>
@@ -4384,31 +4382,22 @@
           const packageInterest = document.getElementById('contactSubjectInput') ? document.getElementById('contactSubjectInput').value.trim() : '';
           const message = document.getElementById('contactMessageInput') ? document.getElementById('contactMessageInput').value.trim() : '';
 
-          // 1. Submit to Netlify Forms (triggers automatic email notification on Netlify to contact@headshotlab.us)
+          // Submit to API (/api/contact) to save inquiry & dispatch email via Resend
           try {
-            const netlifyBody = new URLSearchParams({
-              'form-name': 'contact',
-              name: name,
-              email: email,
-              subject: packageInterest,
-              message: message
-            });
-            fetch('/', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-              body: netlifyBody.toString()
-            }).catch(e => console.warn('Netlify form notice:', e));
-          } catch(nfErr) {}
-
-          // 2. Submit to database API (/api/contact) to save inquiry for Admin Console
-          try {
-            await fetch('/api/contact', {
+            const res = await fetch('/api/contact', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({ name, email, packageInterest, message })
             });
-          } catch(err) {
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok || !data.success) {
+              showToast(data.error || 'Could not send message. Please try again.');
+              return;
+            }
+          } catch (err) {
             console.warn('Could not reach contact API:', err);
+            showToast('Could not reach the server. Please try again.');
+            return;
           }
 
           closeModal();
