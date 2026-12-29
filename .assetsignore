@@ -1,0 +1,23 @@
+# Keep server code, configs, secrets, and tooling out of public static assets
+.git
+.env
+.env.*
+node_modules
+functions
+netlify
+data
+scripts
+wordpress-backups
+worker.js
+wrangler.toml
+netlify.toml
+render.yaml
+serve.js
+db.js
+package.json
+package-lock.json
+start-local-site.bat
+PRE-LAUNCH-SECURITY.md
+index-backup-*.html
+test-*.html
+_redirects
