@@ -10,7 +10,11 @@ export default {
       return handleApi({ request, env, ctx });
     }
 
-    // Friendly page aliases
+    // Serve root and friendly page aliases without triggering .html redirects
+    if (pathname === '/') {
+      const target = new URL('/index.html', url.origin);
+      return env.ASSETS.fetch(new Request(target, request));
+    }
     if (pathname === '/portal' || pathname === '/portal/') {
       const target = new URL('/track.html', url.origin);
       return env.ASSETS.fetch(new Request(target, request));
